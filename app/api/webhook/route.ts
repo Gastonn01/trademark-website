@@ -1,5 +1,6 @@
 import { headers } from "next/headers"
 import { Resend } from "resend"
+import { ADMIN_NOTIFICATION_EMAIL, deliverEmail } from "@/lib/admin-notification"
 import { stripeClient } from "@/lib/runtime-clients"
 
 // Created on first use so preview builds do not require Stripe env vars.
@@ -167,11 +168,11 @@ async function handlePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
     console.log("  Country:", country)
 
     // Send confirmation email to customer if email is available
-    if (customerEmail && process.env.RESEND_API_KEY) {
+    if (customerEmail && resend) {
       try {
         console.log("📧 Sending confirmation email to customer...")
 
-        await resend.emails.send({
+        const confirmation = await deliverEmail(resend, {
           from: "Just Protected <noreply@justprotected.com>",
           to: [customerEmail],
           subject: "Payment Confirmation - Trademark Registration Service",
@@ -209,20 +210,24 @@ async function handlePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
           `,
         })
 
-        console.log("✅ Customer confirmation email sent successfully")
+        if (confirmation.ok) {
+          console.log("✅ Customer confirmation email sent successfully")
+        } else {
+          console.error("❌ Customer confirmation email was not accepted:", confirmation.error)
+        }
       } catch (emailError: any) {
         console.error("❌ Failed to send customer confirmation email:", emailError.message)
       }
     }
 
     // Send notification email to admin
-    if (process.env.RESEND_API_KEY) {
+    if (resend) {
       try {
         console.log("📧 Sending admin notification email...")
 
-        await resend.emails.send({
+        const admin = await deliverEmail(resend, {
           from: "JustProtected <noreply@justprotected.com>",
-          to: ["gflacort@gmail.com"],
+          to: [ADMIN_NOTIFICATION_EMAIL],
           subject: `New Payment Received - €${(paymentIntent.amount / 100).toFixed(2)}`,
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -245,7 +250,11 @@ async function handlePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
           `,
         })
 
-        console.log("✅ Admin notification email sent successfully")
+        if (admin.ok) {
+          console.log("✅ Admin notification email sent successfully")
+        } else {
+          console.error("❌ Admin notification email was not accepted:", admin.error)
+        }
       } catch (emailError: any) {
         console.error("❌ Failed to send admin notification email:", emailError.message)
       }

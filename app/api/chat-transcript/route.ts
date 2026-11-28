@@ -1,4 +1,5 @@
 import { Resend } from "resend"
+import { ADMIN_NOTIFICATION_EMAIL, deliverEmail, escapeHtml, replyToAddress } from "@/lib/admin-notification"
 
 let resend: Resend | null = null
 try {
@@ -21,24 +22,27 @@ export async function POST(request: Request) {
       return Response.json({ error: "Email service not configured" }, { status: 500 })
     }
 
-    // Send chat transcript to team
-    await resend.emails.send({
+    const sentAt = new Date(timestamp)
+    const when = Number.isNaN(sentAt.getTime()) ? new Date().toLocaleString() : sentAt.toLocaleString()
+    const safeHistory = escapeHtml(conversationHistory).replace(/\n/g, "<br>")
+    const delivery = await deliverEmail(resend, {
       from: "JustProtected Chatbot <noreply@justprotected.com>",
-      to: ["gflacort@gmail.com"],
-      subject: `Chat Transcript - ${new Date(timestamp).toLocaleString()}`,
+      to: [ADMIN_NOTIFICATION_EMAIL],
+      reply_to: replyToAddress(userEmail),
+      subject: `Chat Transcript - ${when}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto;">
           <h2 style="color: #1e40af;">💬 Chatbot Conversation Transcript</h2>
           
           <div style="background-color: #f0f7ff; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <p style="margin: 5px 0;"><strong>Date:</strong> ${new Date(timestamp).toLocaleString()}</p>
-            ${userEmail ? `<p style="margin: 5px 0;"><strong>User Email:</strong> ${userEmail}</p>` : ""}
+            <p style="margin: 5px 0;"><strong>Date:</strong> ${escapeHtml(when)}</p>
+            ${userEmail ? `<p style="margin: 5px 0;"><strong>User Email:</strong> ${escapeHtml(userEmail)}</p>` : ""}
           </div>
 
           <div style="background-color: #ffffff; border: 1px solid #e5e7eb; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0; color: #374151;">Conversation</h3>
             <div style="white-space: pre-wrap; line-height: 1.8; font-size: 14px; color: #1f2937;">
-              ${conversationHistory.replace(/\*\*/g, "<strong>").replace(/\n/g, "<br>")}
+              ${safeHistory}
             </div>
           </div>
 
@@ -48,6 +52,10 @@ export async function POST(request: Request) {
         </div>
       `,
     })
+
+    if (!delivery.ok) {
+      return Response.json({ error: "Failed to send transcript" }, { status: 500 })
+    }
 
     return Response.json({ success: true })
   } catch (error: any) {

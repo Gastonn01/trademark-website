@@ -18,6 +18,9 @@ export function isHoneypotTripped(value: unknown): boolean {
 
 const MIN_SUBMISSION_MS = 3000
 const MAX_SUBMISSION_AGE_MS = 90 * 24 * 60 * 60 * 1000
+// A laptop clock a couple of minutes ahead of the server makes elapsed negative.
+// That is not a bot. Only a timestamp further ahead than this is rejected.
+const CLOCK_SKEW_AHEAD_MS = 2 * 60 * 1000
 
 // Pages send the time the form rendered. Anything quicker than a few seconds
 // is a bot. Missing, empty, or nonsense timestamps count too: the real forms
@@ -30,6 +33,7 @@ export function isSubmittedTooFast(value: unknown, now = Date.now(), minMs = MIN
   if (!Number.isFinite(started)) return true
   const elapsed = now - started
   if (elapsed > MAX_SUBMISSION_AGE_MS) return true
+  if (elapsed < 0) return elapsed < -CLOCK_SKEW_AHEAD_MS
   return elapsed < minMs
 }
 
@@ -39,6 +43,43 @@ export function submissionSpamReason(hp: unknown, startedAt: unknown, now = Date
   if (isHoneypotTripped(hp)) return "honeypot"
   if (isSubmittedTooFast(startedAt, now)) return "too-fast"
   return null
+}
+
+const MAX_LOGGED_FIELD = 2000
+
+function loggedField(value: unknown): unknown {
+  if (typeof value === "string") {
+    const trimmed = value.trim()
+    if (!trimmed) return undefined
+    return trimmed.length > MAX_LOGGED_FIELD ? `${trimmed.slice(0, MAX_LOGGED_FIELD)}…` : trimmed
+  }
+  if (typeof value === "number" && Number.isFinite(value)) return value
+  if (typeof value === "boolean") return value
+  return undefined
+}
+
+// Drops still return HTTP success, and the form then opens the thank-you page.
+// The entry has to be in the logs or a real person held by the filter is gone.
+export function logDroppedSubmission(source: string, reason: string, entry: Record<string, unknown>) {
+  const fields: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(entry)) {
+    if (key === "hp") {
+      fields.honeypotFilled = isHoneypotTripped(value)
+      continue
+    }
+    const logged = loggedField(value)
+    if (logged !== undefined) fields[key] = logged
+  }
+
+  let elapsedMs: number | undefined
+  const started = fields.startedAt
+  if (typeof started === "number") elapsedMs = Date.now() - started
+  else if (typeof started === "string" && /^-?\d+(\.\d+)?$/.test(started)) elapsedMs = Date.now() - Number(started)
+
+  console.error(
+    "[spam-guard] dropped submission",
+    JSON.stringify({ source, reason, elapsedMs, fields }),
+  )
 }
 
 function letterVowelRatio(token: string): number {

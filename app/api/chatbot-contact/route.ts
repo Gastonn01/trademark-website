@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { Resend } from "resend"
-import { submissionSpamReason } from "@/lib/spam-guard"
+import { ADMIN_NOTIFICATION_EMAIL, deliverEmail, escapeHtml, replyToAddress } from "@/lib/admin-notification"
+import { logDroppedSubmission, submissionSpamReason } from "@/lib/spam-guard"
 
 let resend: Resend | null = null
 try {
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
 
     const spamReason = submissionSpamReason(hp, startedAt)
     if (spamReason) {
-      console.log("[spam-guard] dropping chatbot contact silently:", spamReason)
+      logDroppedSubmission("chatbot-contact", spamReason, { name, email, message, conversationHistory, startedAt })
       return NextResponse.json({
         success: true,
         message: "Your inquiry has been sent to our team. We'll respond within a few hours!",
@@ -38,10 +39,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Email service not configured" }, { status: 500 })
     }
 
-    await resend.emails.send({
+    const safeName = escapeHtml(name)
+    const safeEmail = escapeHtml(email)
+    const safeMessage = escapeHtml(message)
+    const safeHistory = conversationHistory ? escapeHtml(conversationHistory) : ""
+
+    const admin = await deliverEmail(resend, {
       from: "JustProtected Chatbot <noreply@justprotected.com>",
-      to: ["gflacort@gmail.com"],
-      subject: `Chatbot Inquiry from ${name}`,
+      to: [ADMIN_NOTIFICATION_EMAIL],
+      reply_to: replyToAddress(email),
+      subject: `Chatbot Inquiry from ${String(name).replace(/[\r\n]+/g, " ").slice(0, 120)}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #1e40af;">New Chatbot Inquiry</h2>
@@ -49,22 +56,22 @@ export async function POST(request: Request) {
           
           <div style="background-color: #f0f7ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0; color: #1e40af;">Contact Details</h3>
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> ${email}</p>
+            <p><strong>Name:</strong> ${safeName}</p>
+            <p><strong>Email:</strong> ${safeEmail}</p>
             <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
           </div>
 
           <div style="background-color: #f9fafb; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0;">User's Question</h3>
-            <p style="white-space: pre-wrap;">${message}</p>
+            <p style="white-space: pre-wrap;">${safeMessage}</p>
           </div>
 
           ${
-            conversationHistory
+            safeHistory
               ? `
           <div style="background-color: #fef3c7; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="margin-top: 0;">Conversation Context</h3>
-            <div style="white-space: pre-wrap; font-size: 12px; color: #78350f;">${conversationHistory}</div>
+            <div style="white-space: pre-wrap; font-size: 12px; color: #78350f;">${safeHistory}</div>
           </div>
           `
               : ""
@@ -75,8 +82,13 @@ export async function POST(request: Request) {
       `,
     })
 
+    if (!admin.ok) {
+      console.error("[chatbot-contact] admin notification was not accepted:", admin.error)
+      return NextResponse.json({ error: "Failed to process your request" }, { status: 500 })
+    }
+
     // Send confirmation to user
-    await resend.emails.send({
+    const confirmation = await deliverEmail(resend, {
       from: "JustProtected <noreply@justprotected.com>",
       to: [email],
       subject: "We received your trademark inquiry",
@@ -89,13 +101,13 @@ export async function POST(request: Request) {
           <div style="padding: 40px;">
             <h2 style="color: #1e40af; margin-top: 0;">Thank you for reaching out!</h2>
             
-            <p style="color: #4b5563; line-height: 1.6;">Dear ${name},</p>
+            <p style="color: #4b5563; line-height: 1.6;">Dear ${safeName},</p>
             
             <p style="color: #4b5563; line-height: 1.6;">We've received your trademark inquiry and our expert team will review it shortly. You can expect a detailed response from us within a few hours.</p>
             
             <div style="background-color: #f0f7ff; border-left: 4px solid #1e40af; padding: 15px; margin: 20px 0;">
               <p style="color: #1e3a8a; margin: 0;"><strong>Your question:</strong></p>
-              <p style="color: #1e3a8a; margin: 10px 0 0 0; white-space: pre-wrap;">${message}</p>
+              <p style="color: #1e3a8a; margin: 10px 0 0 0; white-space: pre-wrap;">${safeMessage}</p>
             </div>
             
             <p style="color: #4b5563; line-height: 1.6;">In the meantime, feel free to explore our website or start a free trademark search to learn more about protecting your brand.</p>
@@ -109,6 +121,10 @@ export async function POST(request: Request) {
         </div>
       `,
     })
+
+    if (!confirmation.ok) {
+      console.error("[chatbot-contact] visitor confirmation was not accepted:", confirmation.error)
+    }
 
     return NextResponse.json({
       success: true,

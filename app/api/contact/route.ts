@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { Resend } from "resend"
-import { looksLikeAutomatedContact, submissionSpamReason } from "@/lib/spam-guard"
+import { ADMIN_NOTIFICATION_EMAIL, deliverEmail, escapeHtml, replyToAddress } from "@/lib/admin-notification"
+import { looksLikeAutomatedContact, logDroppedSubmission, submissionSpamReason } from "@/lib/spam-guard"
 
 // Initialize Resend with error handling
 let resend: Resend | null = null
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
       submissionSpamReason(hp, startedAt) ??
       (looksLikeAutomatedContact({ name, subject, message }) ? "heuristic" : null)
     if (spamReason) {
-      console.log("[spam-guard] dropping contact submission silently:", spamReason)
+      logDroppedSubmission("contact", spamReason, { name, email, subject, message, phone, startedAt })
       return NextResponse.json({
         success: true,
         message: "Your message has been sent successfully. We will get back to you soon!",
@@ -74,26 +75,84 @@ export async function POST(request: Request) {
       )
     }
 
+    if (!resend) {
+      console.error("❌ Resend client is not initialized")
+      return NextResponse.json(
+        {
+          error: "Email service not configured",
+          message: "RESEND_API_KEY environment variable is not set",
+        },
+        { status: 500 },
+      )
+    }
+
     console.log("📧 Sending contact form emails...")
 
-    try {
-      // Send confirmation email to the user
-      await resend.emails.send({
-        from: "JustProtected <noreply@justprotected.com>",
-        to: [email],
-        subject: "Thank you for contacting JustProtected",
-        html: `
+    const safeName = escapeHtml(name)
+    const safeEmail = escapeHtml(email)
+    const safeSubject = escapeHtml(subject || "General Inquiry")
+    const safeMessage = escapeHtml(message)
+    const safePhone = phone ? escapeHtml(phone) : ""
+    const subjectLine = String(subject || "General Inquiry").replace(/[\r\n]+/g, " ").slice(0, 180)
+
+    // The owner copy goes first. A failed visitor confirmation must not hide the enquiry.
+    const admin = await deliverEmail(resend, {
+      from: "JustProtected <noreply@justprotected.com>",
+      to: [ADMIN_NOTIFICATION_EMAIL],
+      reply_to: replyToAddress(email),
+      subject: `New Contact Form Submission: ${subjectLine}`,
+      html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #059669;">New Contact Form Submission</h2>
+            <p>A new message has been received through the contact form.</p>
+            
+            <div style="background-color: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3 style="margin-top: 0;">Contact Details</h3>
+              <p><strong>Name:</strong> ${safeName}</p>
+              <p><strong>Email:</strong> ${safeEmail}</p>
+              ${safePhone ? `<p><strong>Phone:</strong> ${safePhone}</p>` : ""}
+              <p><strong>Subject:</strong> ${safeSubject}</p>
+              <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+            </div>
+
+            <div style="background-color: #f9fafb; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3 style="margin-top: 0;">Message</h3>
+              <p style="white-space: pre-wrap;">${safeMessage}</p>
+            </div>
+
+            <p>Please respond to this inquiry promptly.</p>
+          </div>
+        `,
+    })
+
+    if (!admin.ok) {
+      console.error("❌ Failed to send admin notification:", admin.error)
+      return NextResponse.json(
+        {
+          error: "Failed to send email",
+          message: "Your message could not be sent. Please try again later.",
+          details: admin.error,
+        },
+        { status: 500 },
+      )
+    }
+
+    const confirmation = await deliverEmail(resend, {
+      from: "JustProtected <noreply@justprotected.com>",
+      to: [email],
+      subject: "Thank you for contacting JustProtected",
+      html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <h2 style="color: #2563eb;">Thank you for contacting us!</h2>
-            <p>Dear ${name},</p>
+            <p>Dear ${safeName},</p>
             <p>We have received your message and will get back to you as soon as possible.</p>
             
             <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
               <h3 style="margin-top: 0;">Your Message</h3>
-              <p><strong>Subject:</strong> ${subject || "General Inquiry"}</p>
+              <p><strong>Subject:</strong> ${safeSubject}</p>
               <p><strong>Message:</strong></p>
-              <p style="white-space: pre-wrap;">${message}</p>
-              ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ""}
+              <p style="white-space: pre-wrap;">${safeMessage}</p>
+              ${safePhone ? `<p><strong>Phone:</strong> ${safePhone}</p>` : ""}
             </div>
 
             <p>Our team typically responds within 24 hours during business days.</p>
@@ -105,59 +164,17 @@ export async function POST(request: Request) {
             </div>
           </div>
         `,
-      })
+    })
 
-      console.log("✅ Confirmation email sent to user")
-
-      // Send notification email to admin
-      await resend.emails.send({
-        from: "JustProtected <noreply@justprotected.com>",
-        to: ["gflacort@gmail.com"],
-        subject: `New Contact Form Submission: ${subject || "General Inquiry"}`,
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: #059669;">New Contact Form Submission</h2>
-            <p>A new message has been received through the contact form.</p>
-            
-            <div style="background-color: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="margin-top: 0;">Contact Details</h3>
-              <p><strong>Name:</strong> ${name}</p>
-              <p><strong>Email:</strong> ${email}</p>
-              ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ""}
-              <p><strong>Subject:</strong> ${subject || "General Inquiry"}</p>
-              <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
-            </div>
-
-            <div style="background-color: #f9fafb; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="margin-top: 0;">Message</h3>
-              <p style="white-space: pre-wrap;">${message}</p>
-            </div>
-
-            <p>Please respond to this inquiry promptly.</p>
-          </div>
-        `,
-      })
-
-      console.log("✅ Admin notification email sent")
-
-      return NextResponse.json({
-        success: true,
-        message: "Your message has been sent successfully. We will get back to you soon!",
-        timestamp: new Date().toISOString(),
-      })
-    } catch (emailError: any) {
-      console.error("❌ Failed to send emails:", emailError.message)
-      console.error("❌ Email error details:", emailError)
-
-      return NextResponse.json(
-        {
-          error: "Failed to send email",
-          message: "Your message could not be sent. Please try again later.",
-          details: emailError.message,
-        },
-        { status: 500 },
-      )
+    if (!confirmation.ok) {
+      console.error("[contact] visitor confirmation was not accepted:", confirmation.error)
     }
+
+    return NextResponse.json({
+      success: true,
+      message: "Your message has been sent successfully. We will get back to you soon!",
+      timestamp: new Date().toISOString(),
+    })
   } catch (error: any) {
     console.error("❌ Contact form processing error:", error.message)
     console.error("❌ Contact error stack:", error.stack)

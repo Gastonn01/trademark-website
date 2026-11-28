@@ -6,7 +6,8 @@ import { runIdentityCheck } from "@/lib/identity-check"
 import { renderCloneScanReportHtml } from "@/lib/clone-scan-report"
 import { classesForCategory } from "@/lib/nice-classes"
 import { checkContentSimilarity } from "@/lib/content-similarity"
-import { isHoneypotTripped, isSubmittedTooFast, looksLikeGibberish, withinSubmissionRateLimit } from "@/lib/spam-guard"
+import { ADMIN_NOTIFICATION_EMAIL } from "@/lib/admin-notification"
+import { isHoneypotTripped, isSubmittedTooFast, logDroppedSubmission, looksLikeGibberish, withinSubmissionRateLimit } from "@/lib/spam-guard"
 import { NAME_CHECK_EMAIL_INTENT, isValidEmail } from "@/lib/name-check-lead"
 
 export const runtime = "nodejs"
@@ -45,13 +46,21 @@ export async function POST(req: Request) {
     // Bot check #1: honeypot field ("hp") is invisible to real users —
     // anything filling it in is automated. Pretend success so the bot
     // doesn't learn to avoid it.
+    const textFields = () => {
+      const snap: Record<string, unknown> = {}
+      for (const [key, value] of formData.entries()) {
+        if (typeof value === "string") snap[key] = value
+      }
+      return snap
+    }
+
     if (isHoneypotTripped(formData.get("hp"))) {
-      console.log("[spam-guard] honeypot tripped, dropping submission silently")
+      logDroppedSubmission("submit-free-search", "honeypot", textFields())
       return successResponse(uuidv4())
     }
 
     if (isSubmittedTooFast(formData.get("startedAt"))) {
-      console.log("[spam-guard] submission too fast, dropping silently")
+      logDroppedSubmission("submit-free-search", "too-fast", textFields())
       return successResponse(uuidv4())
     }
 
@@ -87,7 +96,7 @@ export async function POST(req: Request) {
     // no vowels, no spaces) — the pattern behind the 2026-07-31 abuse wave.
     const nameToCheck = searchData.brandName || searchData.trademarkName || ""
     if (looksLikeGibberish(nameToCheck)) {
-      console.log("[spam-guard] gibberish name detected, dropping submission silently:", nameToCheck)
+      logDroppedSubmission("submit-free-search", "gibberish", { ...searchData, nameToCheck })
       return successResponse(uuidv4())
     }
 
@@ -97,7 +106,7 @@ export async function POST(req: Request) {
       const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || ""
       const withinLimit = await withinSubmissionRateLimit(ip, 5)
       if (!withinLimit) {
-        console.log("[spam-guard] rate limit exceeded for IP, dropping submission silently:", ip)
+        logDroppedSubmission("submit-free-search", "rate-limit", { ...searchData, ip })
         return successResponse(uuidv4())
       }
     }
@@ -154,7 +163,7 @@ export async function POST(req: Request) {
         const notificationResult = await resend.emails
           .send({
             from: "Just Protected <noreply@justprotected.com>",
-            to: ["gflacort@gmail.com"],
+            to: [ADMIN_NOTIFICATION_EMAIL],
             subject: customSubject,
             text: emailBody,
           })
@@ -226,7 +235,7 @@ export async function POST(req: Request) {
             .send({
               from: "Just Protected <noreply@justprotected.com>",
               to: searchData.email,
-              bcc: ["gflacort@gmail.com"],
+              bcc: [ADMIN_NOTIFICATION_EMAIL],
               subject: scanSubject,
               html: scanHtml,
             })
@@ -261,7 +270,7 @@ export async function POST(req: Request) {
             .send({
               from: "Just Protected <noreply@justprotected.com>",
               to: searchData.email,
-              bcc: ["gflacort@gmail.com"],
+              bcc: [ADMIN_NOTIFICATION_EMAIL],
               subject: isReport
                 ? `Your trademark report for "${searchData.trademarkName || "your search"}"`
                 : "We've received your trademark search request",
