@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { ADMIN_NOTIFICATION_EMAIL, deliverEmail, replyToAddress } from "@/lib/admin-notification"
 import { saveSearchData } from "@/lib/supabase"
 import { resend } from "@/lib/runtime-clients"
-import { submissionSpamReason } from "@/lib/spam-guard"
+import { logDroppedSubmission, submissionSpamReason } from "@/lib/spam-guard"
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,7 +12,8 @@ export async function POST(request: NextRequest) {
 
     const spamReason = submissionSpamReason(body?.hp, body?.startedAt)
     if (spamReason) {
-      console.log("[spam-guard] dropping submit-form silently:", spamReason)
+      const entry = body && typeof body === "object" ? (body as Record<string, unknown>) : {}
+      logDroppedSubmission("submit-form", spamReason, entry)
       return NextResponse.json({
         success: true,
         message: "Form submitted successfully",
@@ -69,27 +71,17 @@ export async function POST(request: NextRequest) {
       <p><strong>Submitted At:</strong> ${new Date().toISOString()}</p>
     `
 
-    // Send notification emails
-    const emailPromises = []
-
-    // Send to both notification emails
-    const notificationEmails = ["gflacort@gmail.com"]
-
-    for (const email of notificationEmails) {
-      emailPromises.push(
-        resend.emails.send({
-          from: "noreply@trademarkia.com",
-          to: email,
-          subject: `New Trademark Verification Form - ${body.name} ${body.surname}`,
-          html: emailContent,
-        }),
-      )
-    }
-
-    // Send confirmation email to user
-    emailPromises.push(
-      resend.emails.send({
-        from: "noreply@trademarkia.com",
+    // Send notification emails. noreply@justprotected.com is the verified Resend domain.
+    const emailResults = await Promise.all([
+      deliverEmail(resend, {
+        from: "Just Protected <noreply@justprotected.com>",
+        to: [ADMIN_NOTIFICATION_EMAIL],
+        reply_to: replyToAddress(body.email),
+        subject: `New Trademark Verification Form - ${body.name} ${body.surname}`,
+        html: emailContent,
+      }),
+      deliverEmail(resend, {
+        from: "Just Protected <noreply@justprotected.com>",
         to: body.email,
         subject: "Thank you for your trademark verification request",
         html: `
@@ -106,29 +98,16 @@ export async function POST(request: NextRequest) {
           <p>Best regards,<br>The Trademarkia Team</p>
         `,
       }),
-    )
+    ])
 
-    // Send all emails
-    const emailResults = await Promise.allSettled(emailPromises)
-
-    // Log email results
-    emailResults.forEach((result, index) => {
-      if (result.status === "fulfilled") {
-        console.log(`Email ${index + 1} sent successfully:`, result.value.id)
-      } else {
-        console.error(`Email ${index + 1} failed:`, result.reason)
-      }
-    })
-
-    // Check if at least one email was sent successfully
-    const successfulEmails = emailResults.filter((result) => result.status === "fulfilled")
-
-    if (successfulEmails.length === 0) {
-      console.error("All emails failed to send")
+    const [adminEmail, visitorEmail] = emailResults
+    if (!adminEmail.ok) {
+      console.error("Admin notification failed to send")
       return NextResponse.json({ success: false, error: "Failed to send notification emails" }, { status: 500 })
     }
-
-    console.log(`Successfully sent ${successfulEmails.length} out of ${emailResults.length} emails`)
+    if (!visitorEmail.ok) {
+      console.error("[submit-form] visitor confirmation was not accepted")
+    }
 
     return NextResponse.json({
       success: true,

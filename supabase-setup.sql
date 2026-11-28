@@ -31,3 +31,21 @@ create index if not exists trademark_searches_table_type_idx on public.trademark
 select column_name, data_type from information_schema.columns
 where table_schema = 'public' and table_name = 'trademark_searches'
 order by ordinal_position;
+
+-- Affiliate program sign-ups. The form inserts this row and also emails the
+-- same details, so a failed insert is not the only copy. Run this in the
+-- Supabase SQL Editor if the table is not already there.
+create table if not exists public.affiliate_signups (
+  id uuid primary key,
+  name text,
+  email text,
+  platform text,
+  handle text,
+  followers text,
+  niche text,
+  status text not null default 'pending',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists affiliate_signups_created_at_idx on public.affiliate_signups (created_at);
+create index if not exists affiliate_signups_email_idx on public.affiliate_signups (email);

@@ -1,9 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { put } from "@vercel/blob"
 import { v4 as uuidv4 } from "uuid"
+import { ADMIN_NOTIFICATION_EMAIL, deliverEmail, replyToAddress } from "@/lib/admin-notification"
 import { saveSearchData } from "@/lib/supabase"
 import { resend } from "@/lib/runtime-clients"
-import { submissionSpamReason } from "@/lib/spam-guard"
+import { logDroppedSubmission, submissionSpamReason } from "@/lib/spam-guard"
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,7 +12,11 @@ export async function POST(request: NextRequest) {
 
     const spamReason = submissionSpamReason(formData.get("hp"), formData.get("startedAt"))
     if (spamReason) {
-      console.log("[spam-guard] dropping verification submission silently:", spamReason)
+      const snap: Record<string, unknown> = {}
+      for (const [key, value] of formData.entries()) {
+        if (typeof value === "string") snap[key] = value
+      }
+      logDroppedSubmission("submit-verification", spamReason, snap)
       return NextResponse.json({
         success: true,
         message: "Verification request submitted successfully",
@@ -148,14 +153,18 @@ export async function POST(request: NextRequest) {
 </html>
   `
 
-      await resend.emails.send({
+      const confirmation = await deliverEmail(resend, {
         from: "Just Protected <noreply@justprotected.com>",
         to: [email],
         subject: `✅ Submission Received - Just Protected`,
         html: userEmailHtml,
       })
 
-      console.log("✅ User confirmation email sent successfully to:", email)
+      if (confirmation.ok) {
+        console.log("✅ User confirmation email sent successfully to:", email)
+      } else {
+        console.error("❌ User confirmation email was not accepted:", confirmation.error)
+      }
     } catch (emailError) {
       console.error("❌ Error sending user confirmation email:", emailError)
     }
@@ -246,14 +255,17 @@ export async function POST(request: NextRequest) {
 </html>
   `
 
-      await resend.emails.send({
+      const admin = await deliverEmail(resend, {
         from: "Just Protected <noreply@justprotected.com>",
-        to: ["gflacort@gmail.com"],
+        to: [ADMIN_NOTIFICATION_EMAIL],
+        reply_to: replyToAddress(email),
         subject: `🚨 New Trademark Verification Request - ${referenceId}`,
         html: adminEmailHtml,
       })
 
-      console.log("✅ Admin notification email sent successfully")
+      if (!admin.ok) {
+        console.error("❌ Admin notification email was not accepted:", admin.error)
+      }
     } catch (adminEmailError) {
       console.error("❌ Error sending admin notification email:", adminEmailError)
     }

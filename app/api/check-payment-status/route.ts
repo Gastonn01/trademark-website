@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { deliverEmail } from "@/lib/admin-notification"
 import { resend, stripeClient } from "@/lib/runtime-clients"
 
 const stripe = stripeClient("2023-08-16")
@@ -18,8 +19,8 @@ export async function POST(req: Request) {
       try {
         const emailTo = customerEmail || paymentIntent.receipt_email || ""
 
-        await resend.emails.send({
-          from: "Just Protected <onboarding@resend.dev>",
+        const confirmation = await deliverEmail(resend, {
+          from: "Just Protected <noreply@justprotected.com>",
           to: emailTo,
           subject: "Payment Confirmation - Just Protected",
           html: `
@@ -30,7 +31,11 @@ export async function POST(req: Request) {
           `,
         })
 
-        console.log(`Confirmation email sent to ${emailTo}`)
+        if (confirmation.ok) {
+          console.log(`Confirmation email sent to ${emailTo}`)
+        } else {
+          console.error("Payment confirmation email was not accepted:", confirmation.error)
+        }
       } catch (emailError) {
         console.error("Error sending confirmation email:", emailError)
       }
