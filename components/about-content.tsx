@@ -16,8 +16,11 @@ export function AboutContent() {
             style={{ objectFit: "cover" }}
             className="rounded-2xl"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-gray-900/80 via-gray-900/70 to-accent/60 flex items-center justify-center rounded-2xl">
-            <p className="text-white text-3xl md:text-4xl font-semibold text-center max-w-3xl px-4 leading-tight">
+          <div className="absolute inset-0 bg-gradient-to-br from-gray-900/80 via-gray-900/70 to-accent/60 flex flex-col items-center justify-center rounded-2xl px-4">
+            <h1 className="text-white text-3xl md:text-5xl font-semibold text-center max-w-3xl leading-tight mb-4">
+              About Just Protected
+            </h1>
+            <p className="text-white text-xl md:text-2xl font-medium text-center max-w-3xl leading-tight">
               Empowering businesses to safeguard their intellectual property in the digital age
             </p>
           </div>

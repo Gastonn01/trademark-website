@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 import type { MetadataRoute } from "next"
 import { countrySlug, getAllCountryNames } from "@/lib/country-pages"
+import { lastModifiedForFile } from "@/lib/page-lastmod"
 import { SITE_URL } from "@/lib/seo"
 
 /** Routes that redirect, require auth, or only exist after a transaction. */
@@ -34,11 +35,7 @@ const EXCLUDED = new Set([
 ])
 
 function fileMtime(filePath: string): Date {
-  try {
-    return fs.statSync(filePath).mtime
-  } catch {
-    return new Date("2026-11-09T00:00:00Z")
-  }
+  return lastModifiedForFile(filePath)
 }
 
 function staticRoutes(): { route: string; file: string }[] {
@@ -71,7 +68,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   const countryTemplate = path.join(process.cwd(), "app/trademark-registration/[country]/page.tsx")
-  const countryModified = fileMtime(countryTemplate)
+  const pricingFile = path.join(process.cwd(), "lib/pricing-data.ts")
+  const countryModified = new Date(
+    Math.max(fileMtime(countryTemplate).getTime(), fileMtime(pricingFile).getTime()),
+  )
   for (const name of getAllCountryNames()) {
     entries.set(`/trademark-registration/${countrySlug(name)}`, countryModified)
   }
