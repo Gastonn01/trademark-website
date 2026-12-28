@@ -29,6 +29,7 @@ export const metadata: Metadata = {
 function getBlogPosts() {
   // Define all blog post slugs (directories that exist)
   const allSlugs = [
+    "sibylle-baier-ai-feel-the-fire",
     "lebron-james-bron-ai-likeness-cease-and-desist",
     "paris-hilton-defiance-act-ai-likeness",
     "spotify-artist-profile-protection",
@@ -193,6 +194,7 @@ function getBlogPosts() {
   dateMap["protect-voice-and-likeness-from-ai-deepfakes"] = new Date()
   dateMap["athlete-nil-name-image-likeness-protection"] = new Date()
   dateMap["how-creators-protect-name-brand-and-likeness"] = new Date()
+  dateMap["sibylle-baier-ai-feel-the-fire"] = new Date()
   dateMap["lebron-james-bron-ai-likeness-cease-and-desist"] = new Date()
   dateMap["paris-hilton-defiance-act-ai-likeness"] = new Date()
   dateMap["spotify-artist-profile-protection"] = new Date()
@@ -288,6 +290,12 @@ function getBlogPosts() {
       description:
         "US voice and likeness rules, including Tennessee’s ELVIS Act and the proposed federal NO FAKES Act, plus takedowns and trademarks.",
       image: "/images/ai-voice-cloning-drake.png",
+    },
+    "sibylle-baier-ai-feel-the-fire": {
+      title: "Sibylle Baier: AI-Labelled ‘Feel the Fire’ Is on Her Spotify, Apple Music, and Deezer",
+      description:
+        "The AI Musicpreneur reported that an AI-labelled single called Feel the Fire, dated 21 December 2026, is on Sibylle Baier’s Spotify, Apple Music, and Deezer pages. Nobody has confirmed who released it.",
+      image: "/digital-brand-protection-trademark-registration-ai.jpg",
     },
     "lebron-james-bron-ai-likeness-cease-and-desist": {
       title: "LeBron James Sues the Bron App After a Cease-and-Desist Over His Likeness",
