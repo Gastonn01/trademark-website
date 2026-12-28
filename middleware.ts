@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { prefersMarkdown, VARY_ACCEPT } from "@/lib/accept-markdown"
+import { prefersMarkdown } from "@/lib/accept-markdown"
 
 const APEX_HOST = "justprotected.com"
 
@@ -11,11 +11,6 @@ const LEGACY_BLOG: Record<string, string> = {
   "/blog/trademark-registration-united-kingdom": "/blog/register-trademark-united-kingdom",
   "/blog/trademark-registration-germany": "/blog/register-trademark-germany",
   "/blog/trademark-registration-india": "/blog/register-trademark-india",
-}
-
-function withVaryAccept(response: NextResponse) {
-  response.headers.set("Vary", VARY_ACCEPT)
-  return response
 }
 
 function shouldSkipMarkdown(pathname: string) {
@@ -59,7 +54,7 @@ export function middleware(request: NextRequest) {
 
     // A duplicate guide is a content move (301). Host canonicalisation alone is 308.
     const status = legacyTarget ? 301 : 308
-    return withVaryAccept(NextResponse.redirect(url, status))
+    return NextResponse.redirect(url, status)
   }
 
   if (prefersMarkdown(request.headers.get("accept")) && !shouldSkipMarkdown(pathname)) {
@@ -67,14 +62,12 @@ export function middleware(request: NextRequest) {
     rewriteUrl.pathname = "/api/markdown"
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set("x-original-path", pathname)
-    return withVaryAccept(
-      NextResponse.rewrite(rewriteUrl, {
-        request: { headers: requestHeaders },
-      }),
-    )
+    return NextResponse.rewrite(rewriteUrl, {
+      request: { headers: requestHeaders },
+    })
   }
 
-  return withVaryAccept(NextResponse.next())
+  return NextResponse.next()
 }
 
 export const config = {

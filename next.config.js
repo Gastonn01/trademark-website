@@ -18,8 +18,7 @@ const nextConfig = {
         headers: [
           {
             key: "Vary",
-            value:
-              "Accept, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch",
+            value: "Accept",
           },
         ],
       },
