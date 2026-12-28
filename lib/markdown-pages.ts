@@ -1,10 +1,7 @@
-import fs from "fs"
-import path from "path"
 import { countryPricingData } from "@/lib/pricing-data"
 import { countrySlug, getAllCountryNames, getCountryBySlug, timelineForCountry } from "@/lib/country-pages"
 import { SITE_NAME, SITE_URL } from "@/lib/seo"
-
-const APP_DIR = path.join(process.cwd(), "app")
+import { STATIC_PAGE_ROUTES } from "@/lib/site-routes"
 
 function normalizePath(pathname: string): string {
   if (!pathname) return "/"
@@ -13,44 +10,12 @@ function normalizePath(pathname: string): string {
   return trimmed || "/"
 }
 
-function pageFileExists(route: string): boolean {
-  if (route === "/") return fs.existsSync(path.join(APP_DIR, "page.tsx"))
-  const file = path.join(APP_DIR, route.replace(/^\//, ""), "page.tsx")
-  return fs.existsSync(file)
-}
-
-function readPageSource(route: string): string | null {
-  const file =
-    route === "/"
-      ? path.join(APP_DIR, "page.tsx")
-      : path.join(APP_DIR, route.replace(/^\//, ""), "page.tsx")
-  try {
-    return fs.readFileSync(file, "utf8")
-  } catch {
-    return null
-  }
-}
-
-function extractQuoted(source: string, key: string): string | null {
-  const patterns = [
-    new RegExp(`${key}\\s*[:=]\\s*"([^"]+)"`),
-    new RegExp(`${key}\\s*[:=]\\s*'([^']+)'`),
-    new RegExp(`const ${key}\\s*=\\s*"([^"]+)"`),
-    new RegExp(`const ${key}\\s*=\\s*'([^']+)'`),
-  ]
-  for (const pattern of patterns) {
-    const match = source.match(pattern)
-    if (match?.[1]) return match[1]
-  }
-  return null
-}
-
 function pageExists(route: string): boolean {
   if (route.startsWith("/trademark-registration/")) {
     const slug = route.slice("/trademark-registration/".length)
     return Boolean(getCountryBySlug(slug))
   }
-  return pageFileExists(route)
+  return STATIC_PAGE_ROUTES.has(route)
 }
 
 function footerLinks(): string {
@@ -196,34 +161,25 @@ ${footerLinks()}
 }
 
 function genericMarkdown(route: string): string {
-  const source = readPageSource(route) ?? ""
   const title =
-    extractQuoted(source, "title")?.replace(/\s*\|\s*Just Protected.*$/, "") ||
     route
       .split("/")
       .filter(Boolean)
       .map((part) => part.replace(/-/g, " "))
-      .join(" / ") ||
-    SITE_NAME
-  const description = extractQuoted(source, "description")
+      .join(" / ") || SITE_NAME
   const url = route === "/" ? `${SITE_URL}/` : `${SITE_URL}${route}`
 
   return `# ${title}
 
-${description ? `${description}\n\n` : ""}Canonical page: ${url}
+Canonical page: ${url}
 
 This Markdown version is a concise summary for AI agents. The full page is available as HTML at the URL above.
 ${footerLinks()}
 `
 }
 
-export function markdownForPath(pathname: string): { status: number; body: string } {
-  const route = normalizePath(pathname)
-
-  if (!pageExists(route)) {
-    return {
-      status: 404,
-      body: `# Page not found
+function notFoundMarkdown(route: string): string {
+  return `# Page not found
 
 The requested path \`${route}\` does not exist on ${SITE_NAME}.
 
@@ -232,8 +188,14 @@ Try one of these:
 - [llms.txt](${SITE_URL}/llms.txt)
 - [Sitemap](${SITE_URL}/sitemap.xml)
 - [Free trademark search](${SITE_URL}/free-search)
-`,
-    }
+`
+}
+
+export function markdownForPath(pathname: string): { status: number; body: string } {
+  const route = normalizePath(pathname)
+
+  if (!pageExists(route)) {
+    return { status: 404, body: notFoundMarkdown(route) }
   }
 
   if (route === "/") return { status: 200, body: homepageMarkdown() }
@@ -242,9 +204,7 @@ Try one of these:
   if (route === "/about") return { status: 200, body: aboutMarkdown() }
   if (route.startsWith("/trademark-registration/")) {
     const body = countryMarkdown(route.slice("/trademark-registration/".length))
-    if (!body) {
-      return markdownForPath("/this-country-does-not-exist")
-    }
+    if (!body) return { status: 404, body: notFoundMarkdown(route) }
     return { status: 200, body }
   }
 

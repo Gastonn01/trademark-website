@@ -60,6 +60,7 @@ export function middleware(request: NextRequest) {
   if (prefersMarkdown(request.headers.get("accept")) && !shouldSkipMarkdown(pathname)) {
     const rewriteUrl = request.nextUrl.clone()
     rewriteUrl.pathname = "/api/markdown"
+    rewriteUrl.searchParams.set("path", pathname)
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set("x-original-path", pathname)
     return NextResponse.rewrite(rewriteUrl, {
