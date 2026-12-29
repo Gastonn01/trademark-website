@@ -60,7 +60,7 @@ export function NameCheckPrompt({
           {t.label}
         </label>
       )}
-      <div className="bg-white rounded-full shadow-xl p-1.5 flex flex-col sm:flex-row gap-1.5">
+      <div className="flex flex-col gap-1.5 rounded-md bg-white p-1.5 shadow-md sm:flex-row">
         <div className="flex-1 flex items-center px-4 sm:px-5 min-w-0">
           <Search className="h-4 w-4 text-gray-400 mr-3 flex-shrink-0" aria-hidden="true" />
           <input
@@ -79,7 +79,7 @@ export function NameCheckPrompt({
         </div>
         <button
           type="submit"
-          className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-primary bg-accent hover:brightness-105 rounded-full transition-all whitespace-nowrap"
+          className="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-accent px-6 py-3 text-sm font-semibold text-primary transition-all hover:brightness-105"
         >
           {t.button}
           <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
@@ -92,7 +92,7 @@ export function NameCheckPrompt({
     return (
       <div id={id} data-name-check="hero">
         {field}
-        <p className="text-white/40 text-xs mt-4 tracking-wide">{t.hint}</p>
+        <p className="mt-4 text-sm tracking-wide text-white/80">{t.hint}</p>
       </div>
     )
   }

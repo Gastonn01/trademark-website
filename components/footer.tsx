@@ -99,7 +99,7 @@ export function Footer() {
           <p className="text-gray-400 text-sm text-center md:text-left">
             © {new Date().getFullYear()} Just Protected. All rights reserved. Licensed trademark attorneys.
           </p>
-          <p className="text-gray-500 text-xs text-center md:text-left">General information, not legal advice.</p>
+          <p className="text-center text-sm text-gray-300 md:text-left">General information, not legal advice.</p>
         </div>
       </div>
     </footer>

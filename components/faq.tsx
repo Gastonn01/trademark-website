@@ -26,16 +26,16 @@ const faqItems: FaqItem[] = [
 
 export function FAQ() {
   return (
-    <div className="py-24 md:py-32 bg-white">
+    <div className="bg-white py-16 md:py-20">
       <div className="container mx-auto px-4">
-        <p className="label-caps text-accent text-center mb-5">Common questions</p>
-        <h2 className="font-serif text-4xl md:text-5xl tracking-tight text-center mb-5 text-primary">
+        <p className="label-caps mb-3 text-center text-primary">Common questions</p>
+        <h2 className="mb-4 text-center font-serif text-3xl tracking-tight text-primary md:text-4xl">
           Questions, answered.
         </h2>
-        <p className="text-center text-gray-500 font-light mb-14 max-w-xl mx-auto">
+        <p className="mx-auto mb-10 max-w-xl text-center text-base leading-relaxed text-slate-700">
           Everything creators, athletes, and artists need to know about protecting their name as a brand.
         </p>
-        <div className="w-full max-w-2xl mx-auto">
+        <div className="mx-auto w-full max-w-2xl">
           <PublishedFaq items={faqItems} />
         </div>
       </div>

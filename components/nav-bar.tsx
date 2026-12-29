@@ -30,13 +30,13 @@ export function NavBar() {
           <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-1">
             {navigation.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="px-3 py-2 text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg font-medium">{item.label}</Link>)}
             <CurrencySelector />
-            <Link href="/free-search" className="ml-3 px-6 py-3 bg-accent text-primary rounded-full font-semibold hover:brightness-105">Check your brand</Link>
+            <Link href="/free-search" className="ml-3 rounded-md bg-accent px-5 py-2.5 font-semibold text-primary hover:brightness-105">Check your brand</Link>
           </nav>
         </div>
         {isMenuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="xl:hidden border-t border-gray-200 flex flex-col py-4 gap-1 max-h-[calc(100dvh-5rem)] overflow-y-auto">
           {navigation.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setIsMenuOpen(false)} className="px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-lg font-medium">{item.label}</Link>)}
           <div className="px-4 py-3"><CurrencySelector /></div>
-          <Link href="/free-search" onClick={() => setIsMenuOpen(false)} className="mx-4 mt-2 px-6 py-3 bg-accent text-primary rounded-full font-semibold text-center">Check your brand</Link>
+          <Link href="/free-search" onClick={() => setIsMenuOpen(false)} className="mx-4 mt-2 rounded-md bg-accent px-6 py-3 text-center font-semibold text-primary">Check your brand</Link>
         </nav>}
       </div>
     </header>
