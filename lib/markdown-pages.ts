@@ -1,7 +1,8 @@
 import { countryPricingData } from "@/lib/pricing-data"
 import { countrySlug, getAllCountryNames, getCountryBySlug, timelineForCountry } from "@/lib/country-pages"
 import { SITE_NAME, SITE_URL } from "@/lib/seo"
-import { STATIC_PAGE_ROUTES } from "@/lib/site-routes"
+import { BLOG_ARTICLE_SLUGS } from "@/lib/blog-article-slugs.generated"
+import { isPrivatePath, STATIC_PAGE_ROUTES } from "@/lib/site-routes"
 
 function normalizePath(pathname: string): string {
   if (!pathname) return "/"
@@ -11,9 +12,14 @@ function normalizePath(pathname: string): string {
 }
 
 function pageExists(route: string): boolean {
+  if (isPrivatePath(route)) return false
   if (route.startsWith("/trademark-registration/")) {
     const slug = route.slice("/trademark-registration/".length)
     return Boolean(getCountryBySlug(slug))
+  }
+  if (route.startsWith("/blog/")) {
+    const slug = route.slice("/blog/".length)
+    return Boolean(slug) && !slug.includes("/") && BLOG_ARTICLE_SLUGS.has(slug)
   }
   return STATIC_PAGE_ROUTES.has(route)
 }

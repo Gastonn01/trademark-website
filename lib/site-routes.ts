@@ -1,71 +1,10 @@
-/** Public App Router paths that have a page.tsx. Used by Markdown negotiation on serverless hosts where source files are not on disk. */
+/** Non-blog App Router paths that have a page.tsx. Blog articles are discovered separately. */
 export const STATIC_PAGE_ROUTES = new Set<string>([
   "/",
   "/about",
-  "/admin",
   "/affiliates",
   "/ai-brand-protection",
   "/blog",
-  "/blog/ai-generated-logos-brand-names-real-risk",
-  "/blog/ai-voice-cloning-drake-ip-battleground",
-  "/blog/amazon-brand-registry-trademark-checklist",
-  "/blog/argentina-trademark-law-changes-2025",
-  "/blog/athlete-nil-name-image-likeness-protection",
-  "/blog/cole-palmer-celebration-trademark",
-  "/blog/disney-openai-ip-licensing-strategy",
-  "/blog/dupe-defense-knockoff-brand-litigation",
-  "/blog/elvis-eminem-suno-ai-music-lawsuits",
-  "/blog/five-things-about-trademark-registration",
-  "/blog/global-trademark-strategies",
-  "/blog/google-ads-ai-public-figure-impersonation",
-  "/blog/gpt-5-trademark-speculation-ai-battleground",
-  "/blog/hermes-metabirkins-trademark-battle",
-  "/blog/how-creators-protect-name-brand-and-likeness",
-  "/blog/how-to-trademark-a-username-or-brand-name",
-  "/blog/importance-of-brand-protection",
-  "/blog/jiffy-bag-genericized-trademark",
-  "/blog/john-park-mcdonalds-rap-ai-music",
-  "/blog/lebron-james-bron-ai-likeness-cease-and-desist",
-  "/blog/make-trademark-stand-out",
-  "/blog/maximise-successful-trademark-registration",
-  "/blog/meghan-markle-as-ever-trademark-challenges",
-  "/blog/paris-hilton-defiance-act-ai-likeness",
-  "/blog/protect-voice-and-likeness-from-ai-deepfakes",
-  "/blog/register-trademark-argentina",
-  "/blog/register-trademark-brazil",
-  "/blog/register-trademark-california",
-  "/blog/register-trademark-china",
-  "/blog/register-trademark-czech-republic",
-  "/blog/register-trademark-eu",
-  "/blog/register-trademark-european-union",
-  "/blog/register-trademark-france",
-  "/blog/register-trademark-germany",
-  "/blog/register-trademark-india",
-  "/blog/register-trademark-mexico",
-  "/blog/register-trademark-new-zealand",
-  "/blog/register-trademark-poland",
-  "/blog/register-trademark-singapore",
-  "/blog/register-trademark-spain",
-  "/blog/register-trademark-united-kingdom",
-  "/blog/register-trademark-usa",
-  "/blog/registered-trademark-symbol-history",
-  "/blog/registrar-marca-estados-unidos",
-  "/blog/registrar-marca-union-europea",
-  "/blog/spotify-artist-profile-protection",
-  "/blog/stanley-cup-lawsuits-dupes-trademark-risk",
-  "/blog/stolen-faces-tiktok-instagram-ai-likeness",
-  "/blog/tiktok-shop-counterfeit-violation-appeal",
-  "/blog/trademark-classification",
-  "/blog/trademark-priority-period",
-  "/blog/trademark-registration-age-of-ai",
-  "/blog/trademark-registration-china",
-  "/blog/trademark-registration-comparison",
-  "/blog/trademark-registration-germany",
-  "/blog/trademark-registration-india",
-  "/blog/trademark-registration-process",
-  "/blog/trademark-registration-united-kingdom",
-  "/blog/uspto-detroit-satellite-office",
-  "/blog/voicemod-cyn-voice-allanah-fitzgerald",
   "/book-a-call",
   "/contact",
   "/cookies",
@@ -84,7 +23,6 @@ export const STATIC_PAGE_ROUTES = new Set<string>([
   "/get-help",
   "/how-it-works",
   "/legal-services",
-  "/login",
   "/payment-confirmation",
   "/pricing",
   "/privacy",
@@ -104,5 +42,19 @@ export const STATIC_PAGE_ROUTES = new Set<string>([
   "/trademark-monitoring",
   "/trademark-process",
   "/verification",
-  "/webhook-status",
 ])
+
+/** Paths that must keep their normal HTML/API response and never enter Markdown negotiation. */
+export function isPrivatePath(pathname: string): boolean {
+  return (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/webhook-status" ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/o/") ||
+    pathname.startsWith("/c/") ||
+    pathname.startsWith("/_next/")
+  )
+}

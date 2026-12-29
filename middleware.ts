@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { prefersMarkdown } from "@/lib/accept-markdown"
+import { isPrivatePath } from "@/lib/site-routes"
 
 const APEX_HOST = "justprotected.com"
 
@@ -14,12 +15,7 @@ const LEGACY_BLOG: Record<string, string> = {
 }
 
 function shouldSkipMarkdown(pathname: string) {
-  return (
-    pathname.startsWith("/api/") ||
-    pathname.startsWith("/_next/") ||
-    pathname.startsWith("/o/") ||
-    pathname.startsWith("/c/")
-  )
+  return isPrivatePath(pathname)
 }
 
 /**
