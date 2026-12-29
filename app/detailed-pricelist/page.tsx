@@ -4,6 +4,9 @@ import { DetailedPricelistContent } from "@/components/detailed-pricelist-conten
 import { DetailedPricelistFAQ } from "@/components/detailed-pricelist-faq"
 import { Footer } from "@/components/footer"
 import type { Metadata } from "next"
+import { countryPricingData } from "@/lib/pricing-data"
+import { countrySlug, getAllCountryNames } from "@/lib/country-pages"
+import { SITE_NAME, SITE_URL } from "@/lib/seo"
 
 export const metadata: Metadata = {
   openGraph: {
@@ -26,8 +29,32 @@ export const metadata: Metadata = {
 }
 
 export default function DetailedPricelistPage() {
+  const offerCatalog = {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: "Trademark registration prices by country",
+    url: `${SITE_URL}/detailed-pricelist`,
+    itemListElement: getAllCountryNames().map((name) => {
+      const data = countryPricingData[name]
+      const url = `${SITE_URL}/trademark-registration/${countrySlug(name)}`
+      return {
+        "@type": "Offer",
+        name: `Trademark registration in ${name}`,
+        price: data.prices.USD,
+        priceCurrency: "USD",
+        url,
+        availability: "https://schema.org/InStock",
+        seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+      }
+    }),
+  }
+
   return (
     <main className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(offerCatalog) }}
+      />
       <div id="top"></div>
       <NavBar />
       <DetailedPricelistHero />

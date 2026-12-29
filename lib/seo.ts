@@ -106,6 +106,41 @@ export function articleJsonLd({
   }
 }
 
+export function offerJsonLd({
+  name,
+  description,
+  path,
+  price,
+  priceCurrency = "USD",
+}: {
+  name: string
+  description: string
+  path: string
+  price: number
+  priceCurrency?: string
+}) {
+  const url = `${SITE_URL}${path}`
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    description,
+    url,
+    provider: {
+      "@type": "LegalService",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    offers: {
+      "@type": "Offer",
+      price,
+      priceCurrency,
+      url,
+      availability: "https://schema.org/InStock",
+    },
+  }
+}
+
 export function serviceJsonLd({
   name,
   description,

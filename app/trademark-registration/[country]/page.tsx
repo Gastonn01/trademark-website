@@ -13,7 +13,7 @@ import {
   timelineForCountry,
 } from "@/lib/country-pages"
 import type { Metadata } from "next"
-import { OG_IMAGE } from "@/lib/seo"
+import { OG_IMAGE, offerJsonLd } from "@/lib/seo"
 
 export function generateStaticParams() {
   return getAllCountryNames().map((name) => ({ country: countrySlug(name) }))
@@ -108,6 +108,19 @@ export default async function CountryPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            offerJsonLd({
+              name: `Trademark registration in ${name}`,
+              description: `Register a trademark in ${name} from $${data.prices.USD} USD all-inclusive for one class.`,
+              path: `/trademark-registration/${country}`,
+              price: data.prices.USD,
+            }),
+          ),
+        }}
       />
 
       {/* HERO */}

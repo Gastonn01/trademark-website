@@ -39,11 +39,21 @@ export function RouteJsonLd() {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
+      email: "trademarks@justprotected.com",
       description:
         "Trademark filing for athletes, creators, and musicians. A trademark protects a name as a brand used in commerce. Licensed attorneys with 15+ years of experience.",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "trademarks@justprotected.com",
+        url: `${SITE_URL}/contact`,
+      },
       sameAs: [
         "https://www.instagram.com/just_protected/",
         "https://www.tiktok.com/@just_protected",
+        "https://www.youtube.com/@justprotected",
+        "https://www.youtube.com/channel/UCo_xahVYfYMg87AEK_t3X2Q",
       ],
     },
     {

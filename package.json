@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prebuild": "node scripts/generate-blog-article-slugs.mjs",
     "build": "next build",
+    "predev": "node scripts/generate-blog-article-slugs.mjs",
     "dev": "next dev",
     "lint": "next lint",
     "start": "next start",

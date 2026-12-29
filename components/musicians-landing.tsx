@@ -148,6 +148,12 @@ export function MusiciansLanding() {
                 Elvis and Eminem rightsholders sue Suno →
               </Link>
               <Link
+                href="/blog/sibylle-baier-ai-feel-the-fire"
+                className="inline-flex items-center gap-2 text-accent hover:brightness-110 font-semibold transition-all text-sm"
+              >
+                Sibylle Baier: AI-labelled Feel the Fire on her streaming pages →
+              </Link>
+              <Link
                 href="/blog/spotify-artist-profile-protection"
                 className="inline-flex items-center gap-2 text-accent hover:brightness-110 font-semibold transition-all text-sm"
               >
