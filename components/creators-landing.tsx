@@ -323,6 +323,11 @@ export function CreatorsLanding() {
                 </Link>
               </li>
               <li>
+                <Link href="/blog/richardson-rockstar-gta-6-likeness-lawsuit" className="text-accent font-semibold hover:underline">
+                  George Anthony Richardson sues Rockstar over alleged GTA 6 likeness use →
+                </Link>
+              </li>
+              <li>
                 <Link href="/blog/paris-hilton-defiance-act-ai-likeness" className="text-accent font-semibold hover:underline">
                   Paris Hilton and the Defiance Act →
                 </Link>

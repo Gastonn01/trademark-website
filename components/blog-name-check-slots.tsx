@@ -9,7 +9,7 @@ import { type Audience } from "@/lib/funnel"
 function audienceFromPath(pathname: string): Audience | undefined {
   if (/athlete|nil|lebron|cole-palmer/.test(pathname)) return "athlete"
   if (/musician|eminem|elvis|suno|voice|spotify|baier|feel-the-fire/.test(pathname)) return "musician"
-  if (/creator|influencer|username/.test(pathname)) return "creator"
+  if (/creator|influencer|username|richardson|gta-6|likeness/.test(pathname)) return "creator"
   return undefined
 }
 

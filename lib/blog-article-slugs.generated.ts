@@ -45,6 +45,8 @@ export const BLOG_ARTICLE_SLUGS = new Set<string>([
   "registered-trademark-symbol-history",
   "registrar-marca-estados-unidos",
   "registrar-marca-union-europea",
+  "richardson-rockstar-gta-6-likeness-lawsuit",
+  "sibylle-baier-ai-feel-the-fire",
   "spotify-artist-profile-protection",
   "stanley-cup-lawsuits-dupes-trademark-risk",
   "stolen-faces-tiktok-instagram-ai-likeness",
