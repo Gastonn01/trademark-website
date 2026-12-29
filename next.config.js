@@ -11,6 +11,19 @@ const nextConfig = {
     domains: ["images.unsplash.com", "via.placeholder.com"],
     unoptimized: true,
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Vary",
+            value: "Accept",
+          },
+        ],
+      },
+    ]
+  },
 }
 
 module.exports = nextConfig

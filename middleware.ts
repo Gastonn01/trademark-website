@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+import { prefersMarkdown } from "@/lib/accept-markdown"
+import { isPrivatePath } from "@/lib/site-routes"
 
 const APEX_HOST = "justprotected.com"
 
@@ -12,10 +14,15 @@ const LEGACY_BLOG: Record<string, string> = {
   "/blog/trademark-registration-india": "/blog/register-trademark-india",
 }
 
+function shouldSkipMarkdown(pathname: string) {
+  return isPrivatePath(pathname)
+}
+
 /**
  * www → apex is a 308 on the production host only.
  * Localhost and preview hosts are left on their own host so previews keep working.
  * Duplicate blog paths 301 on every host, including previews.
+ * Accept: text/markdown is rewritten to a Markdown representation.
  */
 export function middleware(request: NextRequest) {
   const hostHeader = request.headers.get("host") || ""
@@ -30,23 +37,34 @@ export function middleware(request: NextRequest) {
   const isApex = hostname === APEX_HOST
   const needsHostCanonical = (isWww || isApex) && (isWww || proto === "http")
 
-  if (!legacyTarget && !needsHostCanonical) {
-    return NextResponse.next()
+  if (legacyTarget || needsHostCanonical) {
+    const url = request.nextUrl.clone()
+    if (needsHostCanonical) {
+      url.protocol = "https:"
+      url.hostname = APEX_HOST
+      url.port = ""
+    }
+    if (legacyTarget) {
+      url.pathname = legacyTarget
+    }
+
+    // A duplicate guide is a content move (301). Host canonicalisation alone is 308.
+    const status = legacyTarget ? 301 : 308
+    return NextResponse.redirect(url, status)
   }
 
-  const url = request.nextUrl.clone()
-  if (needsHostCanonical) {
-    url.protocol = "https:"
-    url.hostname = APEX_HOST
-    url.port = ""
-  }
-  if (legacyTarget) {
-    url.pathname = legacyTarget
+  if (prefersMarkdown(request.headers.get("accept")) && !shouldSkipMarkdown(pathname)) {
+    const rewriteUrl = request.nextUrl.clone()
+    rewriteUrl.pathname = "/api/markdown"
+    rewriteUrl.searchParams.set("path", pathname)
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set("x-original-path", pathname)
+    return NextResponse.rewrite(rewriteUrl, {
+      request: { headers: requestHeaders },
+    })
   }
 
-  // A duplicate guide is a content move (301). Host canonicalisation alone is 308.
-  const status = legacyTarget ? 301 : 308
-  return NextResponse.redirect(url, status)
+  return NextResponse.next()
 }
 
 export const config = {

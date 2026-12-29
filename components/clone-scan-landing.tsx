@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import type React from "react"
 import { motion } from "framer-motion"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { BUSINESS_CATEGORIES } from "@/lib/nice-classes"
 import { FUNNEL_PATH, trackFunnel } from "@/lib/funnel"
 
@@ -441,14 +440,30 @@ export function CloneScanLanding({ lang }: { lang: Lang }) {
           </motion.div>
 
           <motion.div {...fade}>
-            <Accordion type="single" collapsible className="w-full">
-              {t.faq.map(([q, a], i) => (
-                <AccordionItem value={`faq-${i}`} key={q}>
-                  <AccordionTrigger className="text-left text-primary font-medium">{q}</AccordionTrigger>
-                  <AccordionContent className="text-gray-600 font-light leading-relaxed">{a}</AccordionContent>
-                </AccordionItem>
+            <div className="w-full">
+              {t.faq.map(([q, a]) => (
+                <details key={q} className="group border-b border-primary/15">
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-left text-primary font-medium [&::-webkit-details-marker]:hidden">
+                    <span>{q}</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                    >
+                      <path
+                        d="M6 9l6 6 6-6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </summary>
+                  <p className="pb-4 text-gray-600 font-light leading-relaxed">{a}</p>
+                </details>
               ))}
-            </Accordion>
+            </div>
           </motion.div>
         </div>
       </section>
