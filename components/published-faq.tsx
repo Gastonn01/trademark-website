@@ -14,7 +14,7 @@ export function PublishedFaq({ items }: { items: FaqItem[] }) {
       <div className="w-full">
         {items.map((item) => (
           <details key={item.question} className="group border-b border-primary/15">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-left text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-left text-base font-semibold text-primary [&::-webkit-details-marker]:hidden">
               <span>{item.question}</span>
               <svg
                 viewBox="0 0 24 24"
@@ -31,7 +31,7 @@ export function PublishedFaq({ items }: { items: FaqItem[] }) {
                 />
               </svg>
             </summary>
-            <p className="pb-4 text-sm leading-relaxed text-gray-500">{item.answer}</p>
+            <p className="pb-4 text-base leading-relaxed text-slate-700">{item.answer}</p>
           </details>
         ))}
       </div>

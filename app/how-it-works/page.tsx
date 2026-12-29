@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function HowItWorksPage() {
   return (
-    <main className="bg-white min-h-screen">
+    <main className="min-h-screen bg-white">
       <NavBar />
       <HowItWorksContent />
       <Footer />

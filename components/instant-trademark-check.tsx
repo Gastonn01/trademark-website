@@ -157,17 +157,17 @@ export function InstantTrademarkCheck() {
   }, [])
 
   return (
-    <section id="instant-check" className="py-10 md:py-28 bg-[#F7F5F1]">
+    <section id="instant-check" className="bg-secondary py-12 md:py-16">
       <div className="container mx-auto px-4 max-w-2xl">
-        <div className="text-center mb-4 md:mb-10">
-          <p className="label-caps text-accent mb-5">Instant check</p>
-          <h2 className="font-serif text-4xl md:text-5xl tracking-tight text-primary mb-4">
+        <div className="text-center mb-6 md:mb-8">
+          <p className="label-caps mb-3 text-primary">Instant check</p>
+          <h2 className="mb-3 font-serif text-3xl tracking-tight text-primary md:text-4xl">
             Is your name already taken?
           </h2>
-          <p className="text-gray-500 font-light">Add your email first. The preliminary scan runs after that.</p>
+          <p className="text-base text-slate-700">Add your email first. The preliminary scan runs after that.</p>
         </div>
 
-        <div className="bg-white rounded-full shadow-xl p-1.5 flex flex-col sm:flex-row gap-1.5">
+        <div className="flex flex-col gap-1.5 rounded-md border border-primary/10 bg-white p-1.5 shadow-sm sm:flex-row">
           <div className="flex-1 flex items-center px-5 py-3">
             <Search className="h-4 w-4 text-gray-400 mr-3 flex-shrink-0" />
             <input
@@ -182,7 +182,7 @@ export function InstantTrademarkCheck() {
           <button
             onClick={() => requestCheck()}
             disabled={loading || emailSending || !name.trim()}
-            className="inline-flex items-center justify-center px-8 py-3 text-sm font-semibold text-primary bg-accent hover:brightness-105 disabled:opacity-50 rounded-full transition-all whitespace-nowrap"
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-md bg-accent px-8 py-3 text-sm font-semibold text-primary transition-all hover:brightness-105 disabled:opacity-50"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Check now"}
           </button>
@@ -208,14 +208,14 @@ export function InstantTrademarkCheck() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@email.com"
-                className="mt-1.5 w-full rounded-full border border-gray-200 bg-white px-5 py-3 text-base text-primary outline-none focus:border-accent"
+                className="mt-1.5 w-full rounded-md border border-gray-200 bg-white px-5 py-3 text-base text-primary outline-none focus:border-accent"
               />
             </label>
             {emailError ? <p role="alert" className="text-sm text-red-700 mt-3">{emailError}</p> : null}
             <button
               type="submit"
               disabled={emailSending}
-              className="mt-4 w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-primary bg-accent hover:brightness-105 disabled:opacity-60 rounded-full"
+              className="mt-4 inline-flex w-full items-center justify-center rounded-md bg-accent px-6 py-3 text-sm font-semibold text-primary hover:brightness-105 disabled:opacity-60 sm:w-auto"
             >
               {emailSending ? "Sending…" : "Show my result"}
             </button>
@@ -302,14 +302,14 @@ export function InstantTrademarkCheck() {
                   <div className="flex flex-col sm:flex-row gap-3">
                     <Link
                       href={`/free-search/details?q=${encodeURIComponent(result.name)}`}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-full transition-all"
+                      className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-primary/90"
                     >
                       See which classes are still open for you
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href={`/free-search/details?q=${encodeURIComponent(result.name)}&intent=defend`}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-primary/30 hover:border-primary text-primary text-sm font-semibold rounded-full transition-all"
+                      className="inline-flex items-center justify-center gap-2 rounded-md border border-primary/30 px-6 py-3 text-sm font-semibold text-primary transition-all hover:border-primary"
                     >
                       That&apos;s my name — help me fight it
                     </Link>
@@ -317,21 +317,21 @@ export function InstantTrademarkCheck() {
                 ) : (
                   <Link
                     href={`/free-search/details?q=${encodeURIComponent(result.name)}`}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-full transition-all"
+                    className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-primary/90"
                   >
                     Lock it in before someone else does — free search
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 )}
 
-                <p className="text-xs text-gray-500 mt-4">{result.disclaimer}</p>
+                <p className="mt-4 text-sm text-slate-600">{result.disclaimer}</p>
               </div>
             </div>
           </div>
         )}
 
         {!result && !loading && !pendingName && (
-          <p className="text-center text-xs text-gray-400 mt-4">
+          <p className="mt-4 text-center text-sm text-slate-600">
             The preliminary scan runs only after your email is saved.
           </p>
         )}
