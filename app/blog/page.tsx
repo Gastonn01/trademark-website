@@ -29,6 +29,7 @@ export const metadata: Metadata = {
 function getBlogPosts() {
   // Define all blog post slugs (directories that exist)
   const allSlugs = [
+    "richardson-rockstar-gta-6-likeness-lawsuit",
     "lebron-james-bron-ai-likeness-cease-and-desist",
     "paris-hilton-defiance-act-ai-likeness",
     "spotify-artist-profile-protection",
@@ -201,6 +202,7 @@ function getBlogPosts() {
   dateMap["stolen-faces-tiktok-instagram-ai-likeness"] = new Date()
   dateMap["john-park-mcdonalds-rap-ai-music"] = new Date()
   dateMap["elvis-eminem-suno-ai-music-lawsuits"] = new Date()
+  dateMap["richardson-rockstar-gta-6-likeness-lawsuit"] = new Date()
 
   const formatDate = (date: Date): string => {
     return date.toLocaleDateString("en-US", {
@@ -288,6 +290,12 @@ function getBlogPosts() {
       description:
         "US voice and likeness rules, including Tennessee’s ELVIS Act and the proposed federal NO FAKES Act, plus takedowns and trademarks.",
       image: "/images/ai-voice-cloning-drake.png",
+    },
+    "richardson-rockstar-gta-6-likeness-lawsuit": {
+      title: "George Anthony Richardson Sues Rockstar Over Alleged Use of His Likeness in GTA 6",
+      description:
+        "Actor George Anthony Richardson alleges Rockstar Games used his likeness in GTA 6 without permission. What artists, athletes and creators should check before signing.",
+      image: "/courtroom-gavel-and-legal-documents-on-wooden-desk.jpg",
     },
     "lebron-james-bron-ai-likeness-cease-and-desist": {
       title: "LeBron James Sues the Bron App After a Cease-and-Desist Over His Likeness",
