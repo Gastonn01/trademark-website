@@ -3,6 +3,7 @@ import { AffiliateBanner } from "@/components/affiliate-banner"
 import { HeroSection } from "@/components/hero-section"
 import { InstantTrademarkCheck } from "@/components/instant-trademark-check"
 import { ProcessSection } from "@/components/process-section"
+import { ExposureMatrix } from "@/components/exposure-matrix"
 import { WhyChooseUsSection } from "@/components/why-choose-us-section"
 import { TrustBanner } from "@/components/trust-banner"
 import { CTASection } from "@/components/cta-section"
@@ -43,6 +44,7 @@ export default function Home() {
       <InstantTrademarkCheck />
       <TrustBanner />
       <ProcessSection />
+      <ExposureMatrix />
       <WhyChooseUsSection />
       {/* <ChatGPTIntegrationSection /> */}
       <FAQ />

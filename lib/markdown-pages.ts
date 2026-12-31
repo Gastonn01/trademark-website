@@ -57,6 +57,16 @@ Licensed attorneys with 15+ years of experience.
 3. **We monitor.** Track the application while watching for conflicts and for use of the name as a brand.
 4. **Filing date secured.** Registration typically takes months — about 8–12 months in the United States. Rights date from the filing date.
 
+## Where is your name exposed?
+A trademark protects a name as a brand. It is not ownership of a face or voice.
+
+- Someone sells merch with my name: trademark registration, trademark watch, AI identity monitoring, takedown support
+- AI clones my voice or face in ads: AI identity monitoring, takedown support
+- Fake accounts impersonate me: trademark registration, AI identity monitoring, takedown support
+- I'm signing brand or NIL deals: name check, trademark registration
+- Someone filed or may file my name as a trademark: name check, trademark registration, trademark watch
+- I'm launching my own brand or product line: name check, trademark registration, trademark watch
+
 ## Questions
 **Can I trademark my name as an influencer or athlete?**
 Yes, if the name functions as a brand for goods or services. A trademark protects that name as a brand used in commerce. It is not ownership of a face or voice.
