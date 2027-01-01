@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { NavBar } from "@/components/nav-bar"
 import { Footer } from "@/components/footer"
-import { NameCheckEmailForm } from "@/components/name-check-email-form"
+import { NameCheckForm } from "@/components/name-check-form"
 
 export const metadata: Metadata = {
   title: "Email for your name check | Just Protected",
@@ -18,11 +18,11 @@ export default function NameCheckEmailPage() {
       <Suspense
         fallback={
           <section className="container mx-auto px-4 py-10 max-w-xl">
-            <h1 className="font-serif text-4xl text-primary">Where should we send the result?</h1>
+            <h1 className="font-serif text-4xl text-primary">Is your name protected?</h1>
           </section>
         }
       >
-        <NameCheckEmailForm />
+        <NameCheckForm />
       </Suspense>
       <Footer />
     </main>

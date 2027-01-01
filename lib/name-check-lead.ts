@@ -2,6 +2,7 @@ import { FUNNEL_PATH, isAudience } from "@/lib/funnel"
 
 export const NAME_CHECK_EMAIL_INTENT = "name-check-email"
 const STORAGE_KEY = "jp-name-check-lead"
+const RESULT_KEY = "jp-name-check-result"
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export type NameCheckLead = {
@@ -75,4 +76,38 @@ export function nameCheckDetailsHref(params: {
   lang?: string | null
 }) {
   return `${FUNNEL_PATH.nameCheckDetails}${nameCheckSearch(params)}`
+}
+
+export type NameCheckLookupHit = {
+  name: string
+  office: string
+  status: string
+}
+
+export type NameCheckResult = {
+  name: string
+  email: string
+  country: string
+  use: string
+  lookupAvailable: boolean
+  registers: string[]
+  hits: NameCheckLookupHit[]
+  at: string
+}
+
+export function writeNameCheckResult(result: NameCheckResult) {
+  sessionStorage.setItem(RESULT_KEY, JSON.stringify(result))
+}
+
+export function readNameCheckResult(): NameCheckResult | null {
+  if (typeof window === "undefined") return null
+  try {
+    const raw = sessionStorage.getItem(RESULT_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as NameCheckResult
+    if (!parsed?.name?.trim() || !isValidEmail(parsed.email || "")) return null
+    return parsed
+  } catch {
+    return null
+  }
 }

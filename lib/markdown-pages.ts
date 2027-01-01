@@ -1,4 +1,5 @@
 import { countryPricingData } from "@/lib/pricing-data"
+import { FEATURED_COUNTRIES } from "@/lib/featured-pricing"
 import { countrySlug, getAllCountryNames, getCountryBySlug, timelineForCountry } from "@/lib/country-pages"
 import { SITE_NAME, SITE_URL } from "@/lib/seo"
 import { BLOG_ARTICLE_SLUGS } from "@/lib/blog-article-slugs.generated"
@@ -39,9 +40,9 @@ function footerLinks(): string {
 }
 
 function homepageMarkdown(): string {
-  return `# AI is using your name. Time to fight back.
+  return `# Is your name protected?
 
-${SITE_NAME} helps athletes, creators, musicians, and businesses protect a name as a brand. Licensed attorneys usually file a trademark within 24 hours. Registration still takes months. A trademark is not ownership of a face or voice.
+${SITE_NAME} helps athletes, creators, musicians, and businesses protect a name as a brand. Start with a free name check. Licensed attorneys usually file a trademark within 24 hours. Registration still takes months. A trademark is not ownership of a face or voice.
 
 Licensed attorneys with 15+ years of experience.
 
@@ -111,6 +112,11 @@ ${footerLinks()}
 `
 }
 
+const FEATURED_MARKDOWN = FEATURED_COUNTRIES.map((name) => {
+  const data = countryPricingData[name]
+  return `- ${name}: $${data.prices.USD} USD one class; additional class $${data.additionalClassPrice} USD — ${SITE_URL}/trademark-registration/${countrySlug(name)}`
+}).join("\n")
+
 function pricelistMarkdown(): string {
   const rows = getAllCountryNames()
     .slice()
@@ -123,7 +129,12 @@ function pricelistMarkdown(): string {
 
   return `# Detailed trademark pricing
 
-All-inclusive filing prices from ${SITE_NAME}. Each listed price is the current amount in the site pricing data for one class.
+All-inclusive filing prices from ${SITE_NAME}. Each listed price is the current amount in the site pricing data for one class. Government fees included. LegalZoom lists $899 plus the $350 USPTO fee per class for a US filing.
+
+Start with a free name check: ${SITE_URL}/free-search
+
+## Main countries
+${FEATURED_MARKDOWN}
 
 ## Prices
 ${rows}

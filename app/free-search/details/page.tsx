@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { NavBar } from "@/components/nav-bar"
-import { FreeSearchForm } from "@/components/free-search-form"
+import { NameCheckDetailsForm } from "@/components/name-check-details-form"
 import { Footer } from "@/components/footer"
 
 export const metadata: Metadata = {
@@ -14,7 +15,15 @@ export default function FreeSearchDetailsPage() {
   return (
     <main className="bg-[#F7F5F1] min-h-screen">
       <NavBar />
-      <FreeSearchForm />
+      <Suspense
+        fallback={
+          <section className="container mx-auto px-4 py-10 max-w-xl">
+            <h1 className="font-serif text-4xl text-primary">Optional details</h1>
+          </section>
+        }
+      >
+        <NameCheckDetailsForm />
+      </Suspense>
       <Footer />
     </main>
   )

@@ -1,7 +1,6 @@
 import { NavBar } from "@/components/nav-bar"
 import { AffiliateBanner } from "@/components/affiliate-banner"
 import { HeroSection } from "@/components/hero-section"
-import { InstantTrademarkCheck } from "@/components/instant-trademark-check"
 import { ProcessSection } from "@/components/process-section"
 import { ExposureMatrix } from "@/components/exposure-matrix"
 import { WhyChooseUsSection } from "@/components/why-choose-us-section"
@@ -41,7 +40,6 @@ export default function Home() {
       <NavBar />
       <AffiliateBanner />
       <HeroSection />
-      <InstantTrademarkCheck />
       <TrustBanner />
       <ProcessSection />
       <ExposureMatrix />

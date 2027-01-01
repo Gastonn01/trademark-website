@@ -58,7 +58,7 @@ export default function DetailedPricelistPage() {
       <div id="top"></div>
       <NavBar />
       <DetailedPricelistHero />
-      <div className="bg-gradient-to-b from-white to-accent/5">
+      <div className="bg-[#F7F5F1]">
         <DetailedPricelistContent />
         <DetailedPricelistFAQ />
       </div>

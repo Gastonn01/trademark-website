@@ -1,4 +1,8 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
+import { NavBar } from "@/components/nav-bar"
+import { NameCheckForm } from "@/components/name-check-form"
+import { Footer } from "@/components/footer"
 
 export const metadata: Metadata = {
   title: "Free Trademark Name Check | Just Protected",
@@ -19,15 +23,19 @@ export const metadata: Metadata = {
   },
 }
 
-import { NavBar } from "@/components/nav-bar"
-import { FreeSearchForm } from "@/components/free-search-form"
-import { Footer } from "@/components/footer"
-
 export default function FreeSearchPage() {
   return (
     <main className="bg-[#F7F5F1] min-h-screen">
       <NavBar />
-      <FreeSearchForm />
+      <Suspense
+        fallback={
+          <section className="container mx-auto px-4 py-10 max-w-xl">
+            <h1 className="font-serif text-4xl text-primary">Is your name protected?</h1>
+          </section>
+        }
+      >
+        <NameCheckForm />
+      </Suspense>
       <Footer />
     </main>
   )

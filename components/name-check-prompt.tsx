@@ -12,7 +12,7 @@ const copy = {
     body: "Type a name or brand. It opens the free name check with that name filled in. A starting point, not a legal clearance.",
     label: "Name or brand",
     placeholder: "Your name or brand",
-    button: "Check this name",
+    button: "Check free",
     hint: "Free search · No credit card",
   },
   es: {
