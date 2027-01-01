@@ -7,6 +7,7 @@ import { getCurrencySymbol } from "@/lib/currency-converter"
 import { countryPricingData } from "@/lib/pricing-data"
 import { countrySlug, getAllCountryNames } from "@/lib/country-pages"
 import { FEATURED_COUNTRIES } from "@/lib/featured-pricing"
+import { PriceValueNotes } from "@/components/price-value-notes"
 
 export function DetailedPricelistContent() {
   const { currency } = useCurrency()
@@ -29,12 +30,9 @@ export function DetailedPricelistContent() {
     <div className="max-w-5xl mx-auto px-4 py-12">
       <div className="text-center mb-10">
         <h1 className="font-serif text-4xl md:text-5xl text-primary tracking-tight mb-4">Trademark filing prices</h1>
-        <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
-          All-inclusive prices for one class. Government fees are included.
-        </p>
-        <p className="mt-4 text-sm text-gray-600 max-w-3xl mx-auto">
-          Government fees included. LegalZoom lists $899 plus the $350 USPTO fee per class for a US filing.
-        </p>
+        <div className="mt-2">
+          <PriceValueNotes />
+        </div>
         <div className="mt-6">
           <Link
             href="/free-search"

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { NavBar } from "@/components/nav-bar"
 import { Footer } from "@/components/footer"
 import { featuredCountryPrices } from "@/lib/featured-pricing"
+import { PriceValueNotes } from "@/components/price-value-notes"
 import { nameCheckDetailsHref, readNameCheckResult, type NameCheckResult } from "@/lib/name-check-lead"
 
 export function NameCheckResultView() {
@@ -79,7 +80,9 @@ export function NameCheckResultView() {
             ) : (
               <div className="mb-8">
                 <h2 className="font-serif text-2xl text-primary mb-3">Filing prices if you decide to register</h2>
-                <p className="text-sm text-gray-600 mb-4">One class, government fees included.</p>
+                <div className="mb-4">
+                  <PriceValueNotes compact />
+                </div>
                 <div className="overflow-hidden rounded-lg border border-primary/10 bg-white">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-primary text-white">
