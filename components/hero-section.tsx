@@ -11,9 +11,7 @@ export function HeroSection() {
             </p>
 
             <h1 className="order-2 mb-4 font-serif text-[1.875rem] leading-[1.15] tracking-tight text-white sm:text-5xl md:mb-6 md:text-6xl">
-              AI is using your name.
-              <br />
-              Time to fight back.
+              Is your name protected?
             </h1>
 
             <div className="order-3 mx-auto mb-5 w-full max-w-xl md:order-4 md:mb-0">
@@ -21,8 +19,8 @@ export function HeroSection() {
             </div>
 
             <p className="order-4 mx-auto mb-0 max-w-2xl text-base leading-relaxed text-white/85 md:order-3 md:mb-10 md:text-lg">
-              Deepfakes. Voice cloning. Fake sponsorships. Licensed attorneys usually file
-              within 24 hours. That filing claims your name as a brand — not your face or
+              Check a name or brand for free. Licensed attorneys usually file a trademark
+              within 24 hours. That filing claims the name as a brand — not a face or
               voice. Registration still takes months.
             </p>
           </div>

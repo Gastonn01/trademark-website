@@ -35,8 +35,15 @@ export type EuipoFindings = {
   totalRelated: number
   classes: number[]
   offices: string
+  similar: RegistryHit[]
 }
-export type UsptoFindings = { checked: boolean; exact: RegistryHit[]; exactCount: number; totalRelated: number }
+export type UsptoFindings = {
+  checked: boolean
+  exact: RegistryHit[]
+  exactCount: number
+  totalRelated: number
+  similar: RegistryHit[]
+}
 // Per-registry read on whether any exact-match hit falls in the classes the
 // requester actually operates in — null when no category was supplied, so
 // callers can tell "not relevant" apart from "checked, no overlap".
@@ -219,7 +226,7 @@ function usptoClasses(item: any): number[] {
 
 async function checkUspto(name: string): Promise<UsptoFindings> {
   const key = process.env.RAPIDAPI_USPTO_KEY
-  if (!key) return { checked: false, exact: [], exactCount: 0, totalRelated: 0 }
+  if (!key) return { checked: false, exact: [], exactCount: 0, totalRelated: 0, similar: [] }
   try {
     const trimmed = name.trim()
     const bare = trimmed.replace(/'/g, "")
@@ -246,10 +253,19 @@ async function checkUspto(name: string): Promise<UsptoFindings> {
           String(t?.status_label ?? "").startsWith("Live"),
       )
       .map((t) => ({ name: String(t?.keyword ?? ""), office: "US", status: String(t?.status_label ?? ""), classes: usptoClasses(t) }))
-    return { checked: true, exact, exactCount: exact.length, totalRelated }
+    const similar = items
+      .filter((t) => String(t?.keyword ?? "").trim())
+      .slice(0, 8)
+      .map((t) => ({
+        name: String(t?.keyword ?? ""),
+        office: "US",
+        status: String(t?.status_label ?? ""),
+        classes: usptoClasses(t),
+      }))
+    return { checked: true, exact, exactCount: exact.length, totalRelated, similar }
   } catch (err) {
     console.error("[uspto] search failed:", err instanceof Error ? err.message : err)
-    return { checked: false, exact: [], exactCount: 0, totalRelated: 0 }
+    return { checked: false, exact: [], exactCount: 0, totalRelated: 0, similar: [] }
   }
 }
 
@@ -332,21 +348,29 @@ function officesSummary(hits: RegistryHit[]): string {
 async function checkEuipo(name: string): Promise<EuipoFindings> {
   const id = process.env.EUIPO_CLIENT_ID
   const token = await getEuipoToken()
-  if (!token || !id) return { checked: false, exact: [], totalRelated: 0, classes: [], offices: "" }
+  if (!token || !id) return { checked: false, exact: [], totalRelated: 0, classes: [], offices: "", similar: [] }
   const n = name.trim()
   try {
     const exactHit = await euipoFetch(token, id, `wordMarkSpecification.verbalElement==${rsqlQuote(n)}`)
     const exact = exactHit ? toHits(exactHit.rows).filter((m) => !m.status || LIVE_STATUSES.has(m.status.toLowerCase())) : []
     if (exact.length > 0) {
       const classes = [...new Set(exact.flatMap((h) => h.classes))].sort((a, b) => a - b)
-      return { checked: true, exact, totalRelated: exactHit?.total ?? exact.length, classes, offices: officesSummary(exact) }
+      return {
+        checked: true,
+        exact,
+        totalRelated: exactHit?.total ?? exact.length,
+        classes,
+        offices: officesSummary(exact),
+        similar: exact,
+      }
     }
     const cleaned = n.replace(/["\\]/g, "")
     const wildHit = await euipoFetch(token, id, `wordMarkSpecification.verbalElement==*${cleaned}*`)
-    return { checked: true, exact: [], totalRelated: wildHit?.total ?? 0, classes: [], offices: "" }
+    const similar = wildHit ? toHits(wildHit.rows).filter((hit) => hit.name.trim()).slice(0, 8) : []
+    return { checked: true, exact: [], totalRelated: wildHit?.total ?? 0, classes: [], offices: "", similar }
   } catch (err) {
     console.error("[euipo] search failed:", err instanceof Error ? err.message : err)
-    return { checked: false, exact: [], totalRelated: 0, classes: [], offices: "" }
+    return { checked: false, exact: [], totalRelated: 0, classes: [], offices: "", similar: [] }
   }
 }
 
@@ -489,8 +513,8 @@ export async function runIdentityCheck(name: string, opts?: { classes?: number[]
   const known = WELL_KNOWN.has(n) || [...WELL_KNOWN].some((k) => k.length > 4 && n.includes(k))
 
   const [euipo, uspto, webPresence] = await Promise.all([
-    known ? Promise.resolve({ checked: false, exact: [], totalRelated: 0, classes: [], offices: "" } as EuipoFindings) : checkEuipo(name),
-    known ? Promise.resolve({ checked: false, exact: [], exactCount: 0, totalRelated: 0 } as UsptoFindings) : checkUspto(name),
+    known ? Promise.resolve({ checked: false, exact: [], totalRelated: 0, classes: [], offices: "", similar: [] } as EuipoFindings) : checkEuipo(name),
+    known ? Promise.resolve({ checked: false, exact: [], exactCount: 0, totalRelated: 0, similar: [] } as UsptoFindings) : checkUspto(name),
     checkWebPresence(name),
   ])
 
@@ -522,4 +546,55 @@ export async function runIdentityCheck(name: string, opts?: { classes?: number[]
   legacy.webPresence = webPresence
 
   return { name, euipo, uspto, ai, webPresence, known, category, legacy }
+}
+
+export type RegistryLookupHit = {
+  name: string
+  office: string
+  status: string
+}
+
+export type RegistryLookup = {
+  available: boolean
+  registers: string[]
+  hits: RegistryLookupHit[]
+}
+
+function uniqueHits(hits: RegistryLookupHit[]): RegistryLookupHit[] {
+  const seen = new Set<string>()
+  const unique: RegistryLookupHit[] = []
+  for (const hit of hits) {
+    const key = `${hit.office}|${hit.name.trim().toLowerCase()}`
+    if (!hit.name.trim() || seen.has(key)) continue
+    seen.add(key)
+    unique.push(hit)
+  }
+  return unique.slice(0, 8)
+}
+
+/** Live USPTO and EUIPO lookup only. No AI screen and no well-known-name list. */
+export async function runQuickRegistryLookup(name: string, country?: string | null): Promise<RegistryLookup> {
+  const trimmed = name.trim().slice(0, 80)
+  if (!trimmed) return { available: false, registers: [], hits: [] }
+
+  const chosen = country?.trim() || ""
+  const searchUs = chosen !== "European Union"
+  const searchEu = chosen !== "United States"
+  const [euipo, uspto] = await Promise.all([
+    searchEu ? checkEuipo(trimmed) : Promise.resolve({ checked: false, exact: [], totalRelated: 0, classes: [], offices: "", similar: [] } as EuipoFindings),
+    searchUs ? checkUspto(trimmed) : Promise.resolve({ checked: false, exact: [], exactCount: 0, totalRelated: 0, similar: [] } as UsptoFindings),
+  ])
+
+  const registers: string[] = []
+  if (uspto.checked) registers.push("United States (USPTO)")
+  if (euipo.checked) registers.push("European Union (EUIPO)")
+
+  const hits = uniqueHits([
+    ...uspto.exact.map((hit) => ({ name: hit.name, office: "USPTO", status: hit.status })),
+    ...euipo.exact.map((hit) => ({ name: hit.name, office: hit.office || "EUIPO", status: hit.status })),
+    ...uspto.similar.map((hit) => ({ name: hit.name, office: "USPTO", status: hit.status })),
+    ...euipo.similar.map((hit) => ({ name: hit.name, office: hit.office || "EUIPO", status: hit.status })),
+  ])
+
+  return { available: registers.length > 0, registers, hits }
 }

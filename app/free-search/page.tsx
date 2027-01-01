@@ -1,4 +1,8 @@
 import type { Metadata } from "next"
+import { NavBar } from "@/components/nav-bar"
+import { NameCheckForm } from "@/components/name-check-form"
+import { Footer } from "@/components/footer"
+import { nameCheckPageParams } from "@/lib/name-check-params"
 
 export const metadata: Metadata = {
   title: "Free Trademark Name Check | Just Protected",
@@ -19,15 +23,16 @@ export const metadata: Metadata = {
   },
 }
 
-import { NavBar } from "@/components/nav-bar"
-import { FreeSearchForm } from "@/components/free-search-form"
-import { Footer } from "@/components/footer"
-
-export default function FreeSearchPage() {
+export default function FreeSearchPage({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined }
+}) {
+  const params = nameCheckPageParams(searchParams)
   return (
     <main className="bg-[#F7F5F1] min-h-screen">
       <NavBar />
-      <FreeSearchForm />
+      <NameCheckForm {...params} />
       <Footer />
     </main>
   )
