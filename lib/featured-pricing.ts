@@ -30,10 +30,6 @@ export function lowestFeaturedPrice() {
   return featuredCountryPrices().reduce((lowest, row) => (row.usd < lowest.usd ? row : lowest))
 }
 
-export const US_FILING_USD = countryPricingData["United States"].prices.USD
-export const US_TERM_MONTHS = 120
-export const US_MONTHLY_USD = US_FILING_USD / US_TERM_MONTHS
-
 export const PRICE_INCLUDES = [
   "Official government filing fees",
   "Preparation and filing of the application by the attorneys",
