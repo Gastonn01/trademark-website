@@ -19,6 +19,7 @@ export const BLOG_ARTICLE_SLUGS = new Set<string>([
   "importance-of-brand-protection",
   "jiffy-bag-genericized-trademark",
   "john-park-mcdonalds-rap-ai-music",
+  "le-sserafim-40000-deepfake-posts-removed",
   "lebron-james-bron-ai-likeness-cease-and-desist",
   "make-trademark-stand-out",
   "maximise-successful-trademark-registration",
