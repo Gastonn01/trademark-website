@@ -60,8 +60,8 @@ export function HowItWorksContent() {
       </section>
 
       <section className="bg-secondary py-16 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-6xl">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div>
             <div className="mx-auto mb-10 max-w-3xl text-center">
               <p className="label-caps mb-3 text-primary">The process</p>
               <h2 className="font-serif text-3xl tracking-tight text-primary md:text-4xl">
