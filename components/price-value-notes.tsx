@@ -34,11 +34,11 @@ export function PriceValueNotes({ compact = false }: { compact?: boolean }) {
             </p>
           </div>
         </div>
-        <p className="mt-3 text-sm text-gray-600 leading-relaxed">
-          A registration lasts 10 years once granted, and can be renewed. For the US, that&apos;s about $8 a month.
-          Maintenance and renewal fees apply later.
+        <p className="mt-3 text-sm text-primary leading-relaxed">
+          A trademark lasts 10 years. That&apos;s about $8 a month to own your name.
         </p>
-        <p className="mt-2 text-xs text-gray-500">LegalZoom price from its trademark page, Dec 2026.</p>
+        <p className="mt-2 text-xs text-gray-500">Based on a US filing. Renewal and maintenance fees apply later.</p>
+        <p className="mt-1 text-xs text-gray-500">LegalZoom price from its trademark page, Dec 2026.</p>
       </div>
     </div>
   )

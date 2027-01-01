@@ -129,7 +129,7 @@ function pricelistMarkdown(): string {
 
   return `# Detailed trademark pricing
 
-All-inclusive filing prices from ${SITE_NAME}. From $${countryPricingData["Argentina"].prices.USD} (Argentina), all-in. Each listed price is the current amount in the site pricing data for one class. Every price includes official government filing fees, preparation and filing of the application by the attorneys, and basic handling of office actions. LegalZoom: $1,249 for a US filing ($899 + $350 USPTO fee per class). Just Protected: $${countryPricingData["United States"].prices.USD}, government fee included. A registration lasts 10 years once granted, and can be renewed. For the US, that's about $8 a month. Maintenance and renewal fees apply later. LegalZoom price from its trademark page, Dec 2026.
+All-inclusive filing prices from ${SITE_NAME}. From $${countryPricingData["Argentina"].prices.USD} (Argentina), all-in. Each listed price is the current amount in the site pricing data for one class. Every price includes official government filing fees, preparation and filing of the application by the attorneys, and basic handling of office actions. LegalZoom: $1,249 for a US filing ($899 + $350 USPTO fee per class). Just Protected: $${countryPricingData["United States"].prices.USD}, government fee included. A trademark lasts 10 years. That's about $8 a month to own your name. Based on a US filing. Renewal and maintenance fees apply later. LegalZoom price from its trademark page, Dec 2026.
 
 Start with a free name check: ${SITE_URL}/free-search
 
