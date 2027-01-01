@@ -1,20 +1,25 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { SpamGuardFields } from "@/components/spam-guard-fields"
 import { FUNNEL_PATH, isAudience, trackFunnel } from "@/lib/funnel"
 import { FEATURED_COUNTRIES } from "@/lib/featured-pricing"
 import { leadForName, nameCheckEmailHref } from "@/lib/name-check-lead"
 
-export function NameCheckDetailsForm() {
+export function NameCheckDetailsForm({
+  name = "",
+  audienceParam = "",
+  from = "",
+  lang = "en",
+}: {
+  name?: string
+  audienceParam?: string
+  from?: string
+  lang?: "en" | "es"
+}) {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const name = (searchParams.get("q") || "").slice(0, 80)
-  const audienceParam = searchParams.get("audience")
   const audience = isAudience(audienceParam) ? audienceParam : ""
-  const from = searchParams.get("from")
-  const lang = searchParams.get("lang") === "es" ? "es" : "en"
   const startedAtRef = useRef(Date.now())
   const hpRef = useRef<HTMLInputElement>(null)
   const [ready, setReady] = useState(false)
