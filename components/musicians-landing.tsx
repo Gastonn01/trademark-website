@@ -148,6 +148,12 @@ export function MusiciansLanding() {
                 Elvis and Eminem rightsholders sue Suno →
               </Link>
               <Link
+                href="/blog/le-sserafim-40000-deepfake-posts-removed"
+                className="inline-flex items-center gap-2 text-accent hover:brightness-110 font-semibold transition-all text-sm"
+              >
+                LE SSERAFIM’s agency says 40,000+ deepfake posts were removed →
+              </Link>
+              <Link
                 href="/blog/sibylle-baier-ai-feel-the-fire"
                 className="inline-flex items-center gap-2 text-accent hover:brightness-110 font-semibold transition-all text-sm"
               >

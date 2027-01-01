@@ -29,6 +29,7 @@ export const metadata: Metadata = {
 function getBlogPosts() {
   // Define all blog post slugs (directories that exist)
   const allSlugs = [
+    "le-sserafim-40000-deepfake-posts-removed",
     "richardson-rockstar-gta-6-likeness-lawsuit",
     "sibylle-baier-ai-feel-the-fire",
     "lebron-james-bron-ai-likeness-cease-and-desist",
@@ -205,6 +206,7 @@ function getBlogPosts() {
   dateMap["john-park-mcdonalds-rap-ai-music"] = new Date()
   dateMap["elvis-eminem-suno-ai-music-lawsuits"] = new Date()
   dateMap["richardson-rockstar-gta-6-likeness-lawsuit"] = new Date()
+  dateMap["le-sserafim-40000-deepfake-posts-removed"] = new Date()
 
   const formatDate = (date: Date): string => {
     return date.toLocaleDateString("en-US", {
@@ -292,6 +294,12 @@ function getBlogPosts() {
       description:
         "US voice and likeness rules, including Tennessee’s ELVIS Act and the proposed federal NO FAKES Act, plus takedowns and trademarks.",
       image: "/images/ai-voice-cloning-drake.png",
+    },
+    "le-sserafim-40000-deepfake-posts-removed": {
+      title: "LE SSERAFIM’s Agency Says 40,000+ Deepfake Posts Were Removed in Six Months",
+      description:
+        "LE SSERAFIM's agency says more than 40,000 deepfake posts targeting the group were removed in six months. What it shows about protecting a name and image at scale.",
+      image: "/abstract-legal-pattern.png",
     },
     "richardson-rockstar-gta-6-likeness-lawsuit": {
       title: "George Anthony Richardson Sues Rockstar Over Alleged Use of His Likeness in GTA 6",
